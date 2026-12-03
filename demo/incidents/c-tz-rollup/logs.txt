@@ -1,0 +1,5 @@
+2026-12-02T23:59:58Z INFO analytics-rollup daily_key=2026-12-02 (naive local) events_near_midnight=412
+2026-12-03T00:00:03Z WARN analytics-rollup rollup day flipped mid-batch, totals mismatch dashboard
+2026-12-03T00:00:04Z ERROR analytics-rollup daily rollup sum differs from raw events by 3.1%
+2026-12-03T00:00:05Z INFO analytics-rollup root cause candidate: datetime.now() is timezone-naive local time
+2026-12-03T00:01:20Z WARN analytics-rollup downstream dashboard shows wrong day totals for yesterday

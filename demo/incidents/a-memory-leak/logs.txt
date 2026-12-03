@@ -1,0 +1,6 @@
+2026-12-03T08:12:04Z WARN checkout-worker rss=1.8GiB threshold=2GiB pod=checkout-worker-7d9f-x2k1p
+2026-12-03T08:17:31Z WARN checkout-worker rss=2.3GiB pod=checkout-worker-7d9f-x2k1p processed_jobs=184220
+2026-12-03T08:22:09Z ERROR checkout-worker oom_kill approaching pod=checkout-worker-7d9f-x2k1p processed_jobs=402118
+2026-12-03T08:22:11Z INFO  checkout-worker heap profile: processed_jobs list holds every job ever processed (unbounded, no eviction)
+2026-12-03T08:23:40Z WARN checkout-worker job throughput degraded, gc pause 900ms pod=checkout-worker-7d9f-x2k1p
+2026-12-03T08:24:02Z ERROR checkout-worker container memory limit hit, restart imminent pod=checkout-worker-7d9f-x2k1p

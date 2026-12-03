@@ -1,0 +1,6 @@
+2026-12-03T09:01:12Z WARN payments-api upstream returned 429 rate_limited endpoint=/v1/charges
+2026-12-03T09:01:12Z WARN payments-api retry attempt=1 delay=0ms endpoint=/v1/charges
+2026-12-03T09:01:13Z WARN payments-api upstream returned 429 rate_limited endpoint=/v1/charges
+2026-12-03T09:01:13Z WARN payments-api retry attempt=2 delay=0ms endpoint=/v1/charges
+2026-12-03T09:01:14Z ERROR payments-api upstream 429 storm: 18400 retries/min, provider throttling us
+2026-12-03T09:01:15Z WARN payments-api call_with_retry has no backoff/jitter and retries are unbounded

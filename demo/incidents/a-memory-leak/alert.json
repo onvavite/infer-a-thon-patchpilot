@@ -1,0 +1,12 @@
+{
+  "alertname": "WorkerMemoryHigh",
+  "service": "checkout-worker",
+  "severity": "high",
+  "labels": {
+    "alertname": "WorkerMemoryHigh",
+    "service": "checkout-worker",
+    "severity": "high",
+    "team": "checkout",
+    "pod": "checkout-worker-7d9f-x2k1p"
+  }
+}

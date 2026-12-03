@@ -1,0 +1,12 @@
+{
+  "alertname": "PaymentApi429Storm",
+  "service": "payments-api",
+  "severity": "high",
+  "labels": {
+    "alertname": "PaymentApi429Storm",
+    "service": "payments-api",
+    "severity": "high",
+    "team": "payments",
+    "upstream": "card-provider"
+  }
+}

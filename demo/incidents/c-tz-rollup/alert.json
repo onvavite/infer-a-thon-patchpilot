@@ -1,0 +1,12 @@
+{
+  "alertname": "DailyRollupMismatch",
+  "service": "analytics-rollup",
+  "severity": "medium",
+  "labels": {
+    "alertname": "DailyRollupMismatch",
+    "service": "analytics-rollup",
+    "severity": "medium",
+    "team": "analytics",
+    "job": "daily-rollup"
+  }
+}
