@@ -35,7 +35,7 @@ class Settings:
             sie_url=_env("SIE_URL", "http://localhost:8080"),
             sie_embed_model=_env("SIE_EMBED_MODEL", "BAAI/bge-m3"),
             sie_rerank_model=_env("SIE_RERANK_MODEL", "BAAI/bge-reranker-v2-m3"),
-            sie_extract_model=_env("SIE_EXTRACT_MODEL", "knowledgator/gliner-pii"),
+            sie_extract_model=_env("SIE_EXTRACT_MODEL", "knowledgator/gliclass-base-v1.0"),
             sie_timeout_s=float(_env("SIE_TIMEOUT_S", "2.0")),
             llm_base_url=_env("LLM_BASE_URL", "https://integrate.api.nvidia.com/v1").rstrip("/"),
             llm_api_key=_env("LLM_API_KEY", ""),

@@ -112,11 +112,19 @@ class SIEClassifier:
         self._model = settings.sie_extract_model
         self._Item = Item
 
-    def _axis(self, text: str, labels: list[str]) -> tuple[str, float]:
+    def _axis(self, text: str, labels: list[str], axis: str) -> tuple[str, float] | None:
         result = self._client.extract(self._model, self._Item(text=text), labels=labels)
         # ExtractResult -> classifications: [{label, score}, ...]
         data = result if isinstance(result, dict) else getattr(result, "__dict__", {})
         classes = data.get("classifications", []) if isinstance(data, dict) else []
+        if not classes:
+            log.warning(
+                "SIE extract returned no classifications for axis '%s' (model=%s); "
+                "falling back to keyword classifier for that axis",
+                axis,
+                self._model,
+            )
+            return None
         best_label, best_score = labels[0], -1.0
         for c in classes:
             label = c.get("label", "") if isinstance(c, dict) else getattr(c, "label", "")
@@ -127,16 +135,30 @@ class SIEClassifier:
         return best_label, best_score
 
     def classify(self, text: str, service_hint: str) -> TriageResult:
-        sev, sev_s = self._axis(text, list(SEVERITIES))
-        itype, type_s = self._axis(text, list(INCIDENT_TYPES))
-        svc, svc_s = self._axis(text, list(SERVICES))
+        results = {
+            "severity": self._axis(text, list(SEVERITIES), "severity"),
+            "incident_type": self._axis(text, list(INCIDENT_TYPES), "type"),
+            "service": self._axis(text, list(SERVICES), "service"),
+        }
+        missing = [axis for axis, res in results.items() if res is None]
+        fallback = KeywordClassifier().classify(text, service_hint) if missing else None
+        values = {axis: res[0] if res else getattr(fallback, axis) for axis, res in results.items()}
+        scores = {axis: res[1] if res else -1.0 for axis, res in results.items()}
+        rationale = (
+            f"SIE extract scores: severity={scores['severity']:.3f} "
+            f"type={scores['incident_type']:.3f} service={scores['service']:.3f}"
+        )
+        if missing:
+            rationale += f"; keyword fallback for: {', '.join(missing)}"
         return TriageResult(
-            severity=sev if sev in SEVERITIES else "medium",
-            incident_type=itype if itype in INCIDENT_TYPES else "other",
-            service=svc if svc in SERVICES else (service_hint or "unknown"),
-            rationale=(
-                f"SIE extract scores: severity={sev_s:.3f} type={type_s:.3f} service={svc_s:.3f}"
+            severity=values["severity"] if values["severity"] in SEVERITIES else "medium",
+            incident_type=(
+                values["incident_type"] if values["incident_type"] in INCIDENT_TYPES else "other"
             ),
+            service=values["service"]
+            if values["service"] in SERVICES
+            else (service_hint or "unknown"),
+            rationale=rationale,
             mode="sie",
         )
 
