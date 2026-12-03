@@ -101,17 +101,22 @@ Each run writes `out/<incident>/{patch.diff, triage.md, report.json}`.
 
 ## How SIE is used (beyond a single embeddings call)
 
-All SIE access goes through `sie-sdk` + `sie-langchain`
-(`SIEEmbeddings`, `SIEReranker`, `SIEExtractor`) — see
-<https://superlinked.com/docs/integrations/langchain>:
+SIE is reached through `sie-sdk` (`SIEClient`) and `sie-langchain`
+(`SIEEmbeddings`) — see
+<https://superlinked.com/docs/integrations/langchain>. Only `encode`
+goes through `sie-langchain`; `score` and `extract` call `SIEClient`
+directly:
 
 - **`encode`** (`SIEEmbeddings.embed_documents/embed_query`) — dense
   vectors for runbooks and code chunks into the numpy vector store.
-- **`score`** (`SIEReranker` → `SIEClient.score`) — cross-encoder
+- **`score`** (`SIERerankerImpl` → `SIEClient.score`) — cross-encoder
   reranking of the top-k retrieval candidates against the incident text.
-- **`extract`** (`SIEExtractor` → `SIEClient.extract` with `labels=`) —
-  GLiClass-style multi-label classification; we run one extract call per
+- **`extract`** (`SIEClassifier` → `SIEClient.extract` with `labels=`) —
+  GLiClass-style multi-label classification (default model
+  `knowledgator/gliclass-base-v1.0`); we run one extract call per
   taxonomy axis (severity / type / service) and take the argmax label.
+  If SIE returns no classifications for an axis, that axis falls back
+  to the keyword classifier and the fallback is noted in the rationale.
 
 The SIE path is used automatically whenever `GET $SIE_URL/health`
 succeeds; everything sits behind small protocols (`Embedder`, `Reranker`,
@@ -125,14 +130,20 @@ succeeds; everything sits behind small protocols (`Embedder`, `Reranker`,
 - **Superlinked/SIE:** retrieval + rerank + classification all run on SIE
   primitives (`encode`/`score`/`extract`) when the server is available.
 - **Verified output:** patches are not trusted — they must pass `pytest`
-  on a scratch copy before being emitted.
+  on a scratch copy before being emitted. Limitation: the generated
+  regression test itself is not checked to fail on the buggy code first.
 
 ## Development
 
 ```bash
 uv sync --extra dev
-pytest -q          # 16 tests, all offline (HashEmbedder + MockLLM)
+pytest -q          # 17 tests, offline (HashEmbedder + MockLLM; pytest
+                   # runs for real in a subprocess, and the SIE health
+                   # probe runs first — no SIE server must be listening)
 ruff check . && ruff format --check .
+
+Flags: `patchpilot triage --runbook-dir <dir>` (repeatable) adds extra
+runbooks; `-v` enables debug logging.
 ```
 
 Env vars: see `.env.example`. No secrets are committed — ever.
