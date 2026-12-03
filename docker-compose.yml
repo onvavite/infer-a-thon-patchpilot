@@ -1,0 +1,9 @@
+services:
+  sie:
+    image: ghcr.io/superlinked/sie-server:latest-cpu-default
+    ports:
+      - "8080:8080"
+    environment:
+      # Optional: pin models / API key for hosted-style auth
+      # SIE_API_KEY: change-me
+    restart: unless-stopped
